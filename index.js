@@ -34,8 +34,9 @@ app.use(bodyParser.urlencoded({ extended: true }));
 const optionCors = {
     origin: [
         'http://localhost:5173', 
-        'https://peworld-backend-mu.vercel.app', 
-        'https://peworld-fwm19.vercel.app'
+        // 'https://peworld-backend-mu.vercel.app', 
+        // 'https://peworld-fwm19.vercel.app',
+        'https://peworldbackend.vercel.app'
     ],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
