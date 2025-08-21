@@ -1,15 +1,15 @@
-const multer = require('multer')
-const maxSize = 1000000
-const storage = multer.diskStorage({
-    filename: function (req, file, cb) {
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
-      cb(null, file.fieldname + '-' + uniqueSuffix + '-'+ file.originalname)
-    },
-  })
-  
-  const upload = multer({ 
-    storage: storage,
-    limits: { fileSize: maxSize }
-   })
+const multer = require("multer");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const cloudinary = require("../configs/cloudinary.config");
 
-  module.exports = upload
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: "portfolio",
+    allowed_formats: ["jpg", "png", "jpeg", "webp"],
+  },
+});
+
+const upload = multer({ storage });
+
+module.exports = upload;

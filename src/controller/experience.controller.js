@@ -50,7 +50,7 @@ const addExperience = async (req, res, next) => {
 
 // DELETE EXPERIENCE
 const deleteExperience = async (req, res, next) => {
-    const id = req.user.id;
+    const { id } = req.params; // id dari params (bukan user id)
     console.log(`Deleting experience with id: ${id}`);
     try {
         await removeExperience(id);

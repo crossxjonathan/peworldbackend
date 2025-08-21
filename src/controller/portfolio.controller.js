@@ -1,122 +1,138 @@
 /* eslint-disable no-unused-vars */
-const {response} = require('../helper/common');
-const { createPortfolio, uptodatePortfolio, getDetailPortfolio, removePortfolio } = require('../models/portfolio');
-
+const { response } = require("../helper/common");
+const cloudinary = require("../configs/cloudinary.config");
+const {
+  createPortfolio,
+  uptodatePortfolio,
+  getDetailPortfolio,
+  removePortfolio,
+} = require("../models/portfolio");
 
 // GET ALL PORTFOLIO
 const getAllPortfolio = async (req, res, next) => {
-    const workersId = req.user.id;
-    try {
-        const { rows } = await getDetailPortfolio(workersId);
-        res.json({
-            status: 'success',
-            data: rows
-        });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            status: 'error',
-            message: 'Failed to retrieve Portofolio',
-            error: error.message
-        });
-    }
+  const workersId = req.user.id;
+  try {
+    const { rows } = await getDetailPortfolio(workersId);
+    res.json({
+      status: "success",
+      data: rows,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      status: "error",
+      message: "Failed to retrieve Portofolio",
+      error: error.message,
+    });
+  }
 };
 
-// ADD PORTOFOLIO
+// ADD PORTFOLIO
 const addPortfolio = async (req, res, next) => {
-    const { application_name, link_repository, type_portfolio, upload_image } = req.body;
-    console.log(req.user, '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!@#@@@@@')
-    const workersId = req.user.id;    
-    console.log(workersId,'<<<<<<<<<<<<<<<<<<<<<<<<<<workersId');
+  const { application_name, link_repository, type_portfolio } = req.body;
+  const workersId = req.user.id;
+
+  let upload_image = null;
+
+  try {
+    if (req.file) {
+      // upload ke Cloudinary
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        folder: "portfolio", // folder di Cloudinary
+      });
+      console.log("req.file:", req.file);
+      console.log("req.body:", req.body);
+      upload_image = result.secure_url;
+    }
+
     const data = {
-        workers_id: workersId,
-        application_name, 
-        link_repository, 
-        type_portfolio,
-        upload_image
+      workers_id: workersId,
+      application_name,
+      link_repository,
+      type_portfolio,
+      upload_image,
     };
 
-    try {
-        await createPortfolio(data)
-        response(res, data, 201, 'Add Portfolio Successful!!')
-    } catch (error) {
-        console.log(error);
-        return response(res, data, 500, 'Something wrong in adding data, Try again!!')
-    };
+    await createPortfolio(data);
+    response(res, data, 201, "Add Portfolio Successful!!");
+  } catch (error) {
+    console.error(error);
+    response(res, null, 500, "Failed to add portfolio");
+  }
 };
 
 // DELETE EXPERIENCE
 const deletePortfolio = async (req, res, next) => {
-    const id = req.params.id;
-    console.log(`Deleting portfolio with id: ${id}`);
-    try {
-        await removePortfolio(id);
-        res.json({
-            status: 'success',
-            message: `Portfolio has been deleted by id ${id}`
-        });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            status: 'error',
-            message: 'Failed to delete portfolio',
-            error: error.message
-        });
-    }
+  const id = req.params.id;
+  console.log(`Deleting portfolio with id: ${id}`);
+  try {
+    await removePortfolio(id);
+    res.json({
+      status: "success",
+      message: `Portfolio has been deleted by id ${id}`,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      status: "error",
+      message: "Failed to delete portfolio",
+      error: error.message,
+    });
+  }
 };
-
 
 // UPDATE PORTFOLIO
 const updatePortfolio = async (req, res, next) => {
-    const id = req.params.id;
+  const id = req.params.id;
 
-    const { application_name, link_repository, type_portfolio, upload_image } = req.body;
+  const { application_name, link_repository, type_portfolio, upload_image } =
+    req.body;
 
-    const data = {
-        application_name,
-        link_repository,
-        type_portfolio,
-        upload_image
-    }
+  const data = {
+    application_name,
+    link_repository,
+    type_portfolio,
+    upload_image,
+  };
 
-    try {
-        await uptodatePortfolio(data, id)
-        res.json({
-            status: 'success',
-            data: data
-        })
-    } catch (error) {
-        return res.status(500).json({
-            status: 'error',
-            message: 'Something wrong in Updating data, Please Check again!!',
-            error: error.message
-        });
-    };
+  try {
+    await uptodatePortfolio(data, id);
+    res.json({
+      status: "success",
+      data: data,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: "error",
+      message: "Something wrong in Updating data, Please Check again!!",
+      error: error.message,
+    });
+  }
 };
 
 // DETAIL PORTFOLIO
 const detailPortfolio = async (req, res) => {
-    const workersId = req.params.id;
-    try {
-        const { rows: portfolio } = await getDetailPortfolio(workersId);
-            res.json({
-                status: 'success',
-                data: portfolio
-            });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            status: 'error',
-            message: 'Failed to retrieve portfolio details',
-            error: error.message
-        });
-    }
+  const workersId = req.params.id;
+  try {
+    const { rows: portfolio } = await getDetailPortfolio(workersId);
+    res.json({
+      status: "success",
+      data: portfolio,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      status: "error",
+      message: "Failed to retrieve portfolio details",
+      error: error.message,
+    });
+  }
 };
 
 module.exports = {
-    addPortfolio,
-    getAllPortfolio,
-    updatePortfolio,
-    detailPortfolio,
-    deletePortfolio,
-}
+  addPortfolio,
+  getAllPortfolio,
+  updatePortfolio,
+  detailPortfolio,
+  deletePortfolio,
+};
